@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velar Loan Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0d;
+    --surface: #191918;
+    --surface2: #222220;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0efe9;
+    --text2: #88877f;
+    --text3: #555550;
+    --green: #1D9E75;
+    --green-dim: rgba(29,158,117,0.12);
+    --amber: #c4830a;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 3rem 1.5rem 2rem;
+    border-bottom: 0.5px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(29,158,117,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.6rem;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: var(--green);
+  }
+  .header-sub {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-top: 0.75rem;
+  }
+
+  /* CAR PILL */
+  .car-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 0.5px solid var(--border2);
+    border-radius: 100px;
+    padding: 6px 14px 6px 8px;
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 1.25rem;
+  }
+  .car-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+  .car-pill strong { color: var(--text); font-weight: 500; }
+
+  /* STATS GRID */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    background: var(--bg);
+    padding: 1.25rem 1.5rem;
+    transition: background 0.2s;
+  }
+  .stat.full { grid-column: 1 / -1; border-top: 1px solid var(--border); }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 0.4rem;
+  }
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-value.highlight { color: var(--green); }
+  .stat-value.warn { color: var(--amber); }
+  .stat-delta {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* CONTROLS */
+  .controls { padding: 0 1.5rem; }
+  .control-group {
+    padding: 1.25rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .control-group:last-child { border-bottom: none; }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+  }
+  .control-label {
+    font-size: 13px;
+    color: var(--text2);
+    font-weight: 300;
+  }
+  .control-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* RANGE SLIDER */
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 2px;
+    background: var(--border2);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--green);
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--green);
+    cursor: grab;
+    transition: transform 0.15s;
+  }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.2); cursor: grabbing; }
+  input[type=range]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--green);
+    border: 3px solid var(--bg);
+    cursor: grab;
+  }
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+  }
+
+  /* CHART */
+  .chart-section {
+    padding: 1.5rem;
+    border-top: 0.5px solid var(--border);
+  }
+  .chart-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 1rem;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 180px;
+  }
+  .legend {
+    display: flex;
+    gap: 16px;
+    margin-top: 12px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text2);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    margin-right: 5px;
+  }
+
+  /* AMORTISATION TABLE */
+  .table-section {
+    padding: 0 1.5rem 2rem;
+  }
+  .table-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 1rem;
+    padding-top: 1.5rem;
+    border-top: 0.5px solid var(--border);
+  }
+  .amt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .amt-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    text-align: right;
+    padding: 0 0 8px;
+    border-bottom: 0.5px solid var(--border);
+    font-weight: 400;
+  }
+  .amt-table th:first-child { text-align: left; }
+  .amt-table td {
+    padding: 7px 0;
+    text-align: right;
+    color: var(--text2);
+    border-bottom: 0.5px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+  .amt-table td:first-child { text-align: left; color: var(--text3); }
+  .amt-table td.principal { color: var(--green); }
+  .amt-table td.interest { color: var(--amber); }
+  .amt-table tr:last-child td { border-bottom: none; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    padding: 1.5rem;
+    border-top: 0.5px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+    line-height: 1.7;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* PROGRESS BAR for interest ratio */
+  .ratio-bar {
+    height: 3px;
+    background: var(--border2);
+    border-radius: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .ratio-fill {
+    height: 100%;
+    background: var(--amber);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <p class="header-eyebrow">Range Rover Velar — Finance</p>
+  <h1>Loan<br><em>Calculator</em></h1>
+  <div class="car-pill">
+    <span class="car-dot"></span>
+    <span><strong>2020 D180 R-Dynamic S</strong> &nbsp;·&nbsp; £17,999</span>
+  </div>
+  <p class="header-sub">Adjust the sliders to model your monthly repayments.</p>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <p class="stat-label">Monthly</p>
+    <p class="stat-value highlight" id="s-monthly">—</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Total interest</p>
+    <p class="stat-value warn" id="s-interest">—</p>
+    <div class="ratio-bar"><div class="ratio-fill" id="ratio-fill" style="width:0%"></div></div>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Amount financed</p>
+    <p class="stat-value" id="s-financed">—</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Total repaid</p>
+    <p class="stat-value" id="s-total">—</p>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="control-group">
+    <div class="control-header">
+      <span class="control-label">Deposit</span>
+      <span class="control-val" id="v-deposit">£1,500</span>
+    </div>
+    <input type="range" min="0" max="5000" step="100" value="1500" id="deposit" oninput="calc()">
+    <div class="range-labels"><span>£0</span><span>£5,000</span></div>
+  </div>
+
+  <div class="control-group">
+    <div class="control-header">
+      <span class="control-label">Annual rate (APR)</span>
+      <span class="control-val" id="v-rate">9.9%</span>
+    </div>
+    <input type="range" min="4" max="20" step="0.1" value="9.9" id="rate" oninput="calc()">
+    <div class="range-labels"><span>4% excellent</span><span>20% poor</span></div>
+  </div>
+
+  <div class="control-group">
+    <div class="control-header">
+      <span class="control-label">Term</span>
+      <span class="control-val" id="v-term">30 months</span>
+    </div>
+    <input type="range" min="12" max="60" step="6" value="30" id="term" oninput="calc()">
+    <div class="range-labels"><span>12 mo</span><span>60 mo</span></div>
+  </div>
+</div>
+
+<div class="chart-section">
+  <p class="chart-title">Monthly breakdown — principal vs interest</p>
+  <div class="chart-wrap">
+    <canvas id="chart" role="img" aria-label="Stacked bar chart of principal and interest per month"></canvas>
+  </div>
+  <div class="legend">
+    <span><span class="legend-dot" style="background:#1D9E75;"></span>Principal</span>
+    <span><span class="legend-dot" style="background:#c4830a;"></span>Interest</span>
+  </div>
+</div>
+
+<div class="table-section">
+  <p class="table-title">Amortisation schedule</p>
+  <table class="amt-table">
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th>Principal</th>
+        <th>Interest</th>
+        <th>Balance</th>
+      </tr>
+    </thead>
+    <tbody id="amt-body"></tbody>
+  </table>
+</div>
+
+<div class="disclaimer">
+  Representative estimate only. Actual rate depends on credit score and lender. Best UK personal loan rates currently 6–10% APR for good credit. Always get a soft-search quote before applying.
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const PRICE = 17999;
+let myChart = null;
+
+function fmt(n) { return '£' + Math.round(n).toLocaleString('en-GB'); }
+function fmtDec(n) { return '£' + n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+function calc() {
+  const deposit = +document.getElementById('deposit').value;
+  const apr = +document.getElementById('rate').value;
+  const months = +document.getElementById('term').value;
+  const principal = PRICE - deposit;
+  const r = apr / 100 / 12;
+
+  document.getElementById('v-deposit').textContent = fmt(deposit);
+  document.getElementById('v-rate').textContent = apr.toFixed(1) + '%';
+  document.getElementById('v-term').textContent = months + ' months';
+  document.getElementById('s-financed').textContent = fmt(principal);
+
+  let monthly;
+  if (r === 0) { monthly = principal / months; }
+  else { monthly = principal * (r * Math.pow(1+r, months)) / (Math.pow(1+r, months) - 1); }
+
+  const totalRepaid = monthly * months;
+  const totalInterest = totalRepaid - principal;
+  const interestRatio = Math.round((totalInterest / totalRepaid) * 100);
+
+  document.getElementById('s-monthly').textContent = fmt(monthly);
+  document.getElementById('s-interest').textContent = fmt(totalInterest);
+  document.getElementById('s-total').textContent = fmt(totalRepaid);
+  document.getElementById('ratio-fill').style.width = interestRatio + '%';
+
+  // Build amortisation
+  const labels = [], principalData = [], interestData = [];
+  const rows = [];
+  let balance = principal;
+  for (let m = 1; m <= months; m++) {
+    const intPart = balance * r;
+    const prinPart = monthly - intPart;
+    balance = Math.max(0, balance - prinPart);
+    labels.push('M' + m);
+    principalData.push(+prinPart.toFixed(2));
+    interestData.push(+intPart.toFixed(2));
+    rows.push({ m, prinPart, intPart, balance });
+  }
+
+  // Chart
+  if (myChart) myChart.destroy();
+  myChart = new Chart(document.getElementById('chart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Principal', data: principalData, backgroundColor: '#1D9E75', stack: 'a' },
+        { label: 'Interest',  data: interestData,  backgroundColor: '#c4830a', stack: 'a' }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.parsed.y)
+          },
+          backgroundColor: '#222220',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#88877f',
+          bodyColor: '#f0efe9',
+          titleFont: { family: 'DM Mono', size: 10 },
+          bodyFont: { family: 'DM Mono', size: 11 }
+        }
+      },
+      scales: {
+        x: {
+          stacked: true,
+          ticks: { font: { family: 'DM Mono', size: 9 }, color: '#555550', maxRotation: 0, autoSkip: true, maxTicksLimit: 8 },
+          grid: { display: false },
+          border: { color: 'rgba(255,255,255,0.08)' }
+        },
+        y: {
+          stacked: true,
+          ticks: { font: { family: 'DM Mono', size: 9 }, color: '#555550', callback: v => '£' + Math.round(v) },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          border: { display: false }
+        }
+      }
+    }
+  });
+
+  // Amortisation table
+  const tbody = document.getElementById('amt-body');
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>M${r.m}</td>
+      <td class="principal">${fmt(r.prinPart)}</td>
+      <td class="interest">${fmt(r.intPart)}</td>
+      <td>${fmt(r.balance)}</td>
+    </tr>
+  `).join('');
+}
+
+calc();
+</script>
+</body>
+</html>
